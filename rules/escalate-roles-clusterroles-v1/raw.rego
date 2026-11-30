@@ -65,7 +65,8 @@ is_same_namespace(role, rolebinding) if {
 # narrowed to it alone is treated as naming none, as the other rules here do.
 # A create is authorized with an empty request name, so "" matches the role
 # being created: with create among the verbs, the subject can escalate the
-# role it creates and still grant itself anything.
+# role it creates and still grant itself anything. Kubernetes also accepts "*"
+# in the same rule, which covers create for that empty name too.
 names_a_role(rule) if count(resource_names(rule)) == 0
 
 names_a_role(rule) if {
@@ -76,7 +77,8 @@ names_a_role(rule) if {
 names_a_role(rule) if {
 	some name in resource_names(rule)
 	name == ""
-	"create" in rule.verbs
+	some verb in rule.verbs
+	verb in {"create", "*"}
 }
 
 # A manifest meant for "kubectl apply -n" may leave out the namespace, and the
